@@ -4,6 +4,9 @@
 
 struct fb;
 
+struct allocator_header;
+struct op;
+
 /* fonctions principales de l'allocateur */
 void mem_init(void *mem, size_t taille);
 void *mem_alloc(size_t size);

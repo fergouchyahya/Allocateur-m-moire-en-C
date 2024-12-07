@@ -1,0 +1,71 @@
+Basic Tests
+
+    Initialization Test:
+        Initialize the allocator with a specific memory block and size.
+        Verify that the free list contains a single block of the correct size and aligned properly.
+
+    Simple Allocation Test:
+        Allocate a small block of memory and check:
+            That the returned pointer is aligned to the specified alignment.
+            That the size of the free block is reduced correctly.
+            That the allocated block is added to the occupied list.
+
+    Simple Free Test:
+        Allocate and then free a block of memory.
+        Verify that the block is added back to the free list.
+        Check if the free block is coalesced with adjacent free blocks, if any.
+
+Intermediate Tests
+
+    Exhaustion Test:
+        Allocate multiple blocks until the entire memory is exhausted.
+        Ensure that further allocation requests return NULL.
+        Free some blocks and verify that subsequent allocations succeed.
+
+    Fragmentation Test:
+        Allocate several blocks of varying sizes.
+        Free some of the blocks to create fragmentation in the free list.
+        Allocate a block that fits into one of the fragmented spaces and verify that it uses the correct block.
+
+    Alignment Test:
+        Allocate blocks of varying sizes and check that each allocated block is properly aligned to the specified alignment boundary.
+
+    Invalid Free Test:
+        Try to free a pointer that was not returned by mem_alloc.
+        Ensure the allocator handles this gracefully and outputs an appropriate error message.
+
+    Boundary Conditions Test:
+        Allocate a block that uses up exactly the remaining free memory.
+        Verify that no leftover free block is created incorrectly.
+
+Advanced Tests
+
+    Coalescing Test:
+        Allocate and free blocks in such a way that adjacent free blocks are created.
+        Verify that these blocks are coalesced correctly into a single larger block.
+
+    Custom Fit Function Test:
+        Implement and set a custom mem_fit function (e.g., mem_fit_best, mem_fit_worst).
+        Verify that allocations respect the strategy (e.g., smallest fitting block for best-fit).
+
+    Multiple Allocations and Deallocations Test:
+        Simulate a real-world usage scenario with frequent allocations and deallocations.
+        Check the consistency of the free list and occupied list at each step.
+
+    Edge Case Size Test:
+        Allocate blocks of size 0 or sizes smaller than ALIGNMENT.
+        Ensure that the allocator handles these cases correctly without errors or memory corruption.
+
+    Large Block Allocation Test:
+        Request a block larger than the total memory size and verify that it returns NULL.
+
+    Concurrent Operations Test (if applicable):
+        Simulate concurrent calls to mem_alloc and mem_free (using threads or mocks).
+        Verify the allocator’s behavior under concurrent usage scenarios, ensuring no race conditions or data corruption occur.
+
+    Memory Display Test:
+        Use mem_show to print the state of the memory at various stages of allocation and deallocation.
+        Validate that the output matches the expected memory state.
+
+    Custom Print Function Test:
+        Pass a custom print function to mem_show and ensure it correctly displays information about each block in the free and occupied lists.

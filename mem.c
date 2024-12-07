@@ -116,9 +116,14 @@ void mem_fit(mem_fit_function_t *f)
 /* mem_alloc: Alloue un bloc de mémoire */
 void *mem_alloc(size_t taille)
 {
+    //  zero-sized allocation
+    if (taille == 0)
+    {
+        return NULL; // No memory allocated for zero-size requests
+    }
     // Ajuster la taille demandée pour respecter l'alignement
     size_t aligned_size = (taille + ALIGNMENT - 1) & ~(ALIGNMENT - 1);
-    size_t total_size = aligned_size + sizeof(size_t); // Taille totale avec métadonnées
+    size_t total_size = aligned_size + sizeof(struct op); // Taille totale avec métadonnées
 
     struct fb *prev = NULL;                                                  // Pointeur vers le bloc libre précédent
     struct fb *current = get_header()->fit(get_header()->first, total_size); // Recherche un bloc adapté
@@ -165,7 +170,10 @@ void *mem_alloc(size_t taille)
     occupied_list = new_op_block;
 
     // Retourner l'adresse utilisable après les métadonnées
-    return (void *)((char *)current + sizeof(size_t));
+    void *user_address = (void *)((uintptr_t)current + sizeof(size_t));
+    uintptr_t aligned_address = ((uintptr_t)user_address + (ALIGNMENT - 1)) & ~(ALIGNMENT - 1);
+
+    return (void *)aligned_address;
 }
 
 /* mem_free: Libère un bloc de mémoire */

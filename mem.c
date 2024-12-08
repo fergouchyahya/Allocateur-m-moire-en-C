@@ -275,10 +275,44 @@ struct fb *mem_fit_first(struct fb *list, size_t size)
 /* Fonctions pour les stratégies avancées */
 struct fb *mem_fit_best(struct fb *list, size_t size)
 {
-    return NULL;
+    struct fb *current = list;
+    struct fb *best_block = NULL;
+
+    while (current != NULL)
+    {
+        // Si le bloc actuel est assez grand
+        if (current->size >= size)
+        {
+            // Si c'est le premier bloc trouvé ou un bloc plus petit que celui déjà retenu
+            if (best_block == NULL || current->size < best_block->size)
+            {
+                best_block = current;
+            }
+        }
+        current = current->next;
+    }
+
+    return best_block;
 }
 
 struct fb *mem_fit_worst(struct fb *list, size_t size)
 {
-    return NULL;
+    struct fb *current = list;
+    struct fb *worst_block = NULL;
+
+    while (current != NULL)
+    {
+        // Si le bloc actuel est assez grand
+        if (current->size >= size)
+        {
+            // Si c'est le premier bloc trouvé ou un bloc plus grand que celui déjà retenu
+            if (worst_block == NULL || current->size > worst_block->size)
+            {
+                worst_block = current;
+            }
+        }
+        current = current->next;
+    }
+
+    return worst_block;
 }

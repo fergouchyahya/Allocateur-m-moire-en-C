@@ -92,8 +92,8 @@ void mem_show(void (*print)(void *, size_t, int))
     while (block_fb != NULL)
     {
         void *user_addr = (void *)((char *)block_fb + sizeof(size_t));
-        size_t user_size = block_fb->size - sizeof(size_t); // Taille sans métadonnées
-        print(user_addr, user_size, 1);                     // 1 indique que le bloc est libre
+        size_t user_size = block_fb->size - sizeof(struct fb); // Taille sans métadonnées
+        print(user_addr, user_size, 1);                        // 1 indique que le bloc est libre
         block_fb = block_fb->next;
     }
 
@@ -123,14 +123,19 @@ void *mem_alloc(size_t taille)
     }
     // Ajuster la taille demandée pour respecter l'alignement
     size_t aligned_size = (taille + ALIGNMENT - 1) & ~(ALIGNMENT - 1);
-    size_t total_size = aligned_size + sizeof(struct op); // Taille totale avec métadonnées
+    size_t total_size = aligned_size + sizeof(struct fb); // Taille totale avec métadonnées
 
     struct fb *prev = NULL;                                                  // Pointeur vers le bloc libre précédent
-    struct fb *current = get_header()->fit(get_header()->first, total_size); // Recherche un bloc adapté
-
+    struct fb *iter = get_header()->first;                                   // Recherche un bloc adapté
+    struct fb *current = get_header()->fit(get_header()->first, total_size); // Trouver un bloc adapté à l'aide de la fonction d'ajustement
     if (current == NULL)
     {
         return NULL; // Aucun bloc libre disponible
+    }
+    while (iter && iter != current)
+    {
+        prev = iter;
+        iter = iter->next;
     }
 
     // Vérifier si le bloc peut être divisé

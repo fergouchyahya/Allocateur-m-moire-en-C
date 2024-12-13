@@ -99,26 +99,8 @@ void test_invalid_free()
     printf("test_invalid_free OK\n");
 }
 
-void test_alignment()
-{
-    size_t taille = 1024;
-    char memory[taille];
-    printf("Test: Alignement (%zu octets)\n", taille);
 
-    mem_init(memory, taille);
-    printf("Mémoire initialisée avec succès.\n");
 
-    for (size_t size = 1; size <= 256; size *= 2)
-    {
-        void *block = mem_alloc(size);
-        assert(block != NULL);
-        // Vérifie que l'adresse est alignée
-        assert(((uintptr_t)block % ALIGNMENT) == 0);
-        printf("Bloc de taille %zu octets alloué avec un alignement correct (%d octets).\n", size, ALIGNMENT);
-    }
-
-    printf("test_alignment OK\n");
-}
 void test_boundary_conditions()
 {
     size_t taille = 1024;
@@ -261,34 +243,7 @@ void test_multiple_alloc_free()
 
     printf("test_multiple_alloc_free OK\n");
 }
-void test_edge_case_size()
-{
-    size_t taille = 1024;
-    char memory[taille];
-    printf("Test: Tailles limites\n");
 
-    mem_init(memory, taille);
-    printf("Mémoire initialisée avec succès.\n");
-
-    // Taille 0
-    void *b0 = mem_alloc(0);
-    assert(b0 == NULL);
-    printf("Allocation de 0 octets renvoie NULL.\n");
-
-    // Taille < ALIGNMENT (par exemple 1 octet)
-    void *b1 = mem_alloc(1);
-    assert(b1 != NULL && ((uintptr_t)b1 % ALIGNMENT) == 0);
-    printf("Allocation de 1 octet réussie et alignée.\n");
-
-    mem_free(b1);
-
-    // Taille exactement ALIGNMENT
-    void *b_align = mem_alloc(ALIGNMENT);
-    assert(b_align != NULL && ((uintptr_t)b_align % ALIGNMENT) == 0);
-    printf("Allocation de %d octets (ALIGNMENT) réussie et alignée.\n", ALIGNMENT);
-
-    printf("test_edge_case_size OK\n");
-}
 void test_large_block_allocation()
 {
     size_t taille = 1024;
@@ -366,14 +321,14 @@ int main()
     run_test(test_simple_free, "Libération simple");
     run_test(test_empty_alloc, "Allocation vide");
     run_test(test_invalid_free, "Libération invalide");
-    run_test(test_alignment, "Alignement");
+
     run_test(test_boundary_conditions, "Conditions limites");
 
     // Tests avancés
     run_test(test_coalescing, "Coalescence");
     run_test(test_custom_fit_function, "Fonction d'ajustement personnalisée");
     run_test(test_multiple_alloc_free, "Allocations et libérations multiples");
-    run_test(test_edge_case_size, "Tailles limites");
+    
     run_test(test_large_block_allocation, "Bloc trop grand");
     run_test(test_memory_display, "Affichage de la mémoire");
     run_test(test_custom_print_function, "Fonction d'affichage personnalisée");

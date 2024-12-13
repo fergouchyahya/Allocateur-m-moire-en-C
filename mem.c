@@ -175,10 +175,7 @@ void *mem_alloc(size_t taille)
     occupied_list = new_op_block;
 
     // Retourner l'adresse utilisable après les métadonnées
-    void *user_address = (void *)((uintptr_t)current + sizeof(size_t));
-    uintptr_t aligned_address = ((uintptr_t)user_address + (ALIGNMENT - 1)) & ~(ALIGNMENT - 1);
-
-    return (void *)aligned_address;
+return (void *)((char *)current + sizeof(struct fb));
 }
 
 /* mem_free: Libère un bloc de mémoire */
@@ -188,7 +185,8 @@ void mem_free(void *mem)
         return;
 
     // Récupérer le bloc correspondant, y compris les métadonnées
-    struct fb *block_to_free = (struct fb *)((char *)mem - sizeof(size_t));
+    struct fb *block_to_free = (struct fb *)((char *)mem - sizeof(struct fb));
+
     struct allocator_header *header = get_header();
 
     // Supprimer le bloc de la liste des blocs occupés

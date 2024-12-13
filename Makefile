@@ -8,7 +8,7 @@ SHELL=/bin/bash
 
 CFLAGS+= $(HOST32) -Wall -Werror -std=gnu18 -g
 # uncomment and adapt value to your needs. Without, default to 8kib
-#CFLAGS+= -DMEMORY_SIZE=128000
+CFLAGS+= -DMEMORY_SIZE=128000
 CFLAGS+= -DDEBUG
 # pour tester avec ls
 CFLAGS+= -fPIC
